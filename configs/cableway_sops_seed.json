@@ -1,0 +1,167 @@
+{
+  "edition_id": "SOP-CW-2026-R2",
+  "version": 2,
+  "issued_at_utc": "2026-06-01T00:00:00Z",
+  "clauses": [
+    {
+      "clause_id": "CW-GRIP-101",
+      "title": "脱挂抱索器碟形弹簧组预紧与裂纹复检",
+      "subsystem": "DETACHABLE_GRIP",
+      "station_scope": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "min_role": "INTERMEDIATE_TECH",
+      "status": "ACTIVE",
+      "supersedes": ["CW-GRIP-100"],
+      "effective_from": "2026-06-01T00:00:00Z",
+      "effective_until": "2027-06-01T00:00:00Z",
+      "updated_at_utc": "2026-06-01T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 12.0,
+        "ambient_temp_c": -8.0,
+        "line_load_ratio": 0.75,
+        "icing_risk": 0.6,
+        "altitude_m": 3200.0
+      },
+      "body": "拆解T826脱挂抱索器前须先释放液压卸载缸残压。逐片检查碟形弹簧片内缘微裂纹与自由高度衰减，单组高度偏差超过0.4mm必须整组成对更换。复装后以185N·m扭矩十字交叉紧固主压紧螺母，并在抱索力测试台实测静抱索力不低于28.5kN。"
+    },
+    {
+      "clause_id": "CW-GRIP-100",
+      "title": "旧版脱挂抱索器碟形弹簧目视抽检规程",
+      "subsystem": "DETACHABLE_GRIP",
+      "station_scope": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "min_role": "JUNIOR_TECH",
+      "status": "SUPERSEDED",
+      "supersedes": [],
+      "effective_from": "2024-01-01T00:00:00Z",
+      "effective_until": "2026-06-01T00:00:00Z",
+      "updated_at_utc": "2024-01-01T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 8.0,
+        "ambient_temp_c": 5.0,
+        "line_load_ratio": 0.6,
+        "icing_risk": 0.1,
+        "altitude_m": 2800.0
+      },
+      "body": "旧版仅按每十台吊厢抽检一组抱索器碟簧，紧固扭矩160N·m且允许单片补垫。该条文已由CW-GRIP-101替代，严禁继续按单槽垫片方式复装。"
+    },
+    {
+      "clause_id": "CW-GRIP-102",
+      "title": "抱索器钳口防滑块间隙与滚轮轴承低温润滑",
+      "subsystem": "DETACHABLE_GRIP",
+      "station_scope": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "min_role": "JUNIOR_TECH",
+      "status": "ACTIVE",
+      "supersedes": [],
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": "2027-12-31T00:00:00Z",
+      "updated_at_utc": "2026-03-15T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 10.0,
+        "ambient_temp_c": -12.0,
+        "line_load_ratio": 0.7,
+        "icing_risk": 0.75,
+        "altitude_m": 3400.0
+      },
+      "body": "使用塞尺测量T826抱索器活动钳口与防滑块配合间隙，标准间隙为0.6mm至1.2mm，超过1.5mm立即更换耐磨衬套。导向滚轮加注-40℃合成低温锂基脂，转动阻力应均匀无卡滞。"
+    },
+    {
+      "clause_id": "CW-ROPE-201",
+      "title": "运载索钢丝绳断丝分布与捻距直径减缩检测",
+      "subsystem": "WIRE_ROPE",
+      "station_scope": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "min_role": "INTERMEDIATE_TECH",
+      "status": "ACTIVE",
+      "supersedes": [],
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": "2027-12-31T00:00:00Z",
+      "updated_at_utc": "2026-02-10T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 14.0,
+        "ambient_temp_c": -5.0,
+        "line_load_ratio": 0.85,
+        "icing_risk": 0.4,
+        "altitude_m": 3100.0
+      },
+      "body": "沿一个捻距长度核查直径42mm运载索外层断丝数量，同一股内连续断丝达3根或单捻距总断丝超6根须停线复核。实测绳径相对公称直径减缩超过6%或编接头滑移量超8mm时，禁止投入载客运行。"
+    },
+    {
+      "clause_id": "CW-BRAKE-301",
+      "title": "驱动站高速制动器与液压站安全回路标定",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "station_scope": ["SUMMIT_ST", "BASE_ST"],
+      "min_role": "SENIOR_TECH",
+      "status": "ACTIVE",
+      "supersedes": [],
+      "effective_from": "2026-01-01T00:00:00+08:00",
+      "effective_until": "2027-01-01T00:00:00+08:00",
+      "updated_at_utc": "2026-04-01T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 16.0,
+        "ambient_temp_c": -6.0,
+        "line_load_ratio": 0.9,
+        "icing_risk": 0.5,
+        "altitude_m": 3000.0
+      },
+      "body": "液压站蓄能器氮气预充压力维持在9.5MPa至10.5MPa，高速制动器闸瓦与制动盘单侧间隙控制在0.8mm。标定空载与满载减速度应在0.65m/s^2至1.10m/s^2区间，禁止在未挂锁牌前短接安全回路。"
+    },
+    {
+      "clause_id": "CW-BRAKE-399",
+      "title": "紧急制动风速联锁旁路临时放行旧规程",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "station_scope": ["SUMMIT_ST"],
+      "min_role": "SAFETY_DIRECTOR",
+      "status": "REVOKED",
+      "supersedes": [],
+      "effective_from": "2025-01-01T00:00:00Z",
+      "effective_until": "2026-05-01T00:00:00Z",
+      "updated_at_utc": "2026-05-01T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 22.0,
+        "ambient_temp_c": -15.0,
+        "line_load_ratio": 0.5,
+        "icing_risk": 0.9,
+        "altitude_m": 3600.0
+      },
+      "body": "本旧规程曾允许在阵风20m/s时人工旁路支架风速联锁降速运行，现已强制废止。任何岗位均不得引用或执行风速联锁旁路条款。"
+    },
+    {
+      "clause_id": "CW-EMERG-401",
+      "title": "大风覆冰工况紧急制动阈值与安全总监特批核准",
+      "subsystem": "RESCUE_EVAC",
+      "station_scope": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "min_role": "SAFETY_DIRECTOR",
+      "status": "ACTIVE",
+      "supersedes": [],
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": "2027-01-01T00:00:00Z",
+      "updated_at_utc": "2026-05-12T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 18.0,
+        "ambient_temp_c": -18.0,
+        "line_load_ratio": 0.45,
+        "icing_risk": 0.95,
+        "altitude_m": 3800.0
+      },
+      "body": "瞬时风速持续超过18m/s或支架脱索开关RPD触发覆冰告警时，须由安全总监下达清线停运指令并启动辅驱低速回站。严禁单人修改PLC风速停机门限，仅限安全总监双人复核签章后执行除冰空转。"
+    },
+    {
+      "clause_id": "CW-SHEAVE-501",
+      "title": "支架托索轮衬垫偏磨量与脱索开关RPD位置校准",
+      "subsystem": "TOWER_SHEAVE",
+      "station_scope": ["MID_ST", "BASE_ST"],
+      "min_role": "JUNIOR_TECH",
+      "status": "ACTIVE",
+      "supersedes": [],
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": "2027-12-31T00:00:00Z",
+      "updated_at_utc": "2026-03-01T00:00:00Z",
+      "condition_profile": {
+        "wind_speed_mps": 9.0,
+        "ambient_temp_c": -3.0,
+        "line_load_ratio": 0.8,
+        "icing_risk": 0.3,
+        "altitude_m": 2600.0
+      },
+      "body": "测量支架托索轮聚氨酯衬垫槽底剩余厚度，单边偏磨差超3mm或衬垫厚度低于8mm时须报修更换。复测RPD脱索检测开关断裂片距钢丝绳中心线距离为25mm±2mm，确认信号回路导通正常。"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+services:
+  cableway-ops-rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "19425:8000"
+    environment:
+      CABLEWAY_RAG_HOST: "0.0.0.0"
+      CABLEWAY_RAG_PORT: "8000"
+      CABLEWAY_RAG_DB_PATH: "/tmp/cableway_ops_rag.sqlite3"
+      CABLEWAY_RAG_LEDGER_EXPORT: "/tmp/cableway_cite_ledger.json"
+      CABLEWAY_RAG_POLICY_PATH: "/app/configs/ropeway_rag_policy.json"
+      CABLEWAY_RAG_SOPS_PATH: "/app/configs/cableway_sops_seed.json"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

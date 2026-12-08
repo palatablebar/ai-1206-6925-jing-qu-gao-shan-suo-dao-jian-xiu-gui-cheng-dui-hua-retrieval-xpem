@@ -1,0 +1,47 @@
+{
+  "policy_version": "2026.12.1",
+  "role_hierarchy": {
+    "JUNIOR_TECH": 1,
+    "INTERMEDIATE_TECH": 2,
+    "SENIOR_TECH": 3,
+    "SAFETY_DIRECTOR": 4
+  },
+  "role_labels": {
+    "JUNIOR_TECH": "初级",
+    "INTERMEDIATE_TECH": "中级",
+    "SENIOR_TECH": "高级",
+    "SAFETY_DIRECTOR": "安全总监"
+  },
+  "retrieval": {
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75,
+    "rrf_k": 60,
+    "bm25_weight": 1.0,
+    "condition_vec_weight": 1.0,
+    "ips_gamma": 0.35,
+    "top_k": 5
+  },
+  "grounding_and_ood": {
+    "temperature": 1.25,
+    "ood_free_energy_threshold": -1.45,
+    "min_domain_token_hits": 1,
+    "min_sentence_overlap": 0.15,
+    "min_grounding_ratio": 1.0
+  },
+  "acl_policy_windows": [
+    {
+      "window_id": "WIN-BASE-2026",
+      "subsystem": "DETACHABLE_GRIP",
+      "min_role": "INTERMEDIATE_TECH",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": "2027-01-01T00:00:00Z"
+    },
+    {
+      "window_id": "WIN-BRAKE-2026",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "min_role": "SENIOR_TECH",
+      "effective_from": "2026-01-01T00:00:00+08:00",
+      "effective_until": "2027-01-01T00:00:00+08:00"
+    }
+  ]
+}

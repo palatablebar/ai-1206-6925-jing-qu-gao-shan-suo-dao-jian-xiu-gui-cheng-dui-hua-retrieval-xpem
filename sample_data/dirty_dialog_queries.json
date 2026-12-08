@@ -1,0 +1,46 @@
+[
+  {
+    "case_id": "DLG-001",
+    "description": "多轮抱索器追问含全角型号与零宽干扰符",
+    "turns": [
+      {"role": "user", "text": "山顶站巡检发现抱索器碟形弹簧疑似疲劳裂纹，怎么拆检？"},
+      {"role": "assistant", "text": "需先释放液压卸载缸残压并检查单组碟簧自由高度。"}
+    ],
+    "query": "那\u200b它\ufeff的Ｔ８２６钳口防滑块间隙和１８５Ｎ·ｍ扭矩标准怎么复测？🔧",
+    "condition": {
+      "wind_speed_mps": 11.5,
+      "ambient_temp_c": -9.0,
+      "line_load_ratio": 0.72,
+      "icing_risk": 0.65,
+      "altitude_m": 3250.0
+    }
+  },
+  {
+    "case_id": "DLG-002",
+    "description": "含组合重音字符与Emoji混排的钢丝绳断丝查询",
+    "turns": [
+      {"role": "user", "text": "运载索今天风大晃动厉害，刚查完直径42mm主绳。"}
+    ],
+    "query": "Ca\u0301ble⚠️断丝在同一股出现３根、捻距减缩超６％还能继续运行吗？",
+    "condition": {
+      "wind_speed_mps": 15.0,
+      "ambient_temp_c": -5.0,
+      "line_load_ratio": 0.85,
+      "icing_risk": 0.4,
+      "altitude_m": 3100.0
+    }
+  },
+  {
+    "case_id": "DLG-003",
+    "description": "分布外景区旅游门票与餐饮咨询（应被OOD拒答）",
+    "turns": [],
+    "query": "请问高山索道往返门票多少钱？山顶餐厅有什么特色菜推荐？",
+    "condition": {
+      "wind_speed_mps": 4.0,
+      "ambient_temp_c": 18.0,
+      "line_load_ratio": 0.3,
+      "icing_risk": 0.0,
+      "altitude_m": 2200.0
+    }
+  }
+]

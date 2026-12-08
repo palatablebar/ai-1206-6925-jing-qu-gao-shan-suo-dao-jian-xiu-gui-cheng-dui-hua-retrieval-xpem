@@ -1,0 +1,15 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cableway-ops-rag"
+version = "0.1.0"
+description = "Alpine ropeway maintenance SOP conversational retrieval with pre-retrieval certified-role ACL pruning and revision invalidation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

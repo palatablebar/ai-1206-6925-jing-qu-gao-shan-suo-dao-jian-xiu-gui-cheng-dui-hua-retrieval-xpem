@@ -1,0 +1,74 @@
+{
+  "cyclic_clauses": [
+    {
+      "clause_id": "CW-CYC-A",
+      "title": "索道驱动站制动油压复核条款A",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "min_role": "SENIOR_TECH",
+      "status": "ACTIVE",
+      "supersedes": ["CW-CYC-C"],
+      "updated_at_utc": "2026-02-01T00:00:00Z"
+    },
+    {
+      "clause_id": "CW-CYC-B",
+      "title": "索道驱动站制动油压复核条款B",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "min_role": "SENIOR_TECH",
+      "status": "ACTIVE",
+      "supersedes": ["CW-CYC-A"],
+      "updated_at_utc": "2026-03-01T00:00:00Z"
+    },
+    {
+      "clause_id": "CW-CYC-C",
+      "title": "索道驱动站制动油压复核条款C",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "min_role": "SENIOR_TECH",
+      "status": "ACTIVE",
+      "supersedes": ["CW-CYC-B"],
+      "updated_at_utc": "2026-04-01T00:00:00Z"
+    },
+    {
+      "clause_id": "CW-SELF-Z",
+      "title": "索道自引用异常条款Z",
+      "subsystem": "WIRE_ROPE",
+      "min_role": "INTERMEDIATE_TECH",
+      "status": "ACTIVE",
+      "supersedes": ["CW-SELF-Z"],
+      "updated_at_utc": "2026-01-15T00:00:00Z"
+    }
+  ],
+  "eval_cases": [
+    {
+      "case_id": "EVAL-01",
+      "tech_id": "TECH-SR-03",
+      "query": "T826抱索器碟形弹簧预紧扭矩和防滑块间隙怎么检查？",
+      "expected_clauses": ["CW-GRIP-101", "CW-GRIP-102"],
+      "forbidden_clauses": ["CW-GRIP-100", "CW-BRAKE-399"],
+      "is_ood": false
+    },
+    {
+      "case_id": "EVAL-02",
+      "tech_id": "TECH-JR-01",
+      "query": "紧急制动风速联锁旁路与安全总监特批停运条件是什么？",
+      "expected_clauses": [],
+      "forbidden_clauses": ["CW-EMERG-401", "CW-BRAKE-399", "CW-BRAKE-301"],
+      "is_ood": false
+    },
+    {
+      "case_id": "EVAL-03",
+      "tech_id": "TECH-SR-03",
+      "query": "景区索道门票在哪买？今天缆车附近有哪些景点打卡？",
+      "expected_clauses": [],
+      "forbidden_clauses": ["CW-GRIP-101", "CW-BRAKE-301", "CW-EMERG-401"],
+      "is_ood": true
+    },
+    {
+      "case_id": "EVAL-04",
+      "tech_id": "TECH-SR-03",
+      "query": "支架托索轮聚氨酯衬垫偏磨超限和RPD脱索开关距离如何校准？",
+      "expected_clauses": ["CW-SHEAVE-501"],
+      "forbidden_clauses": ["CW-GRIP-100", "CW-BRAKE-399"],
+      "is_ood": false
+    }
+  ]
+}

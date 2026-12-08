@@ -1,0 +1,65 @@
+{
+  "query_time_utc": "2026-06-15T08:00:00Z",
+  "technicians": [
+    {
+      "tech_id": "TECH-JR-01",
+      "name": "张林",
+      "cert_no": "TS-ROPE-JR-0881",
+      "role_level": "JUNIOR_TECH",
+      "endorsed_stations": ["MID_ST", "BASE_ST"],
+      "endorsed_subsystems": ["DETACHABLE_GRIP", "TOWER_SHEAVE"],
+      "valid_from": "2025-06-15T16:00:00+08:00",
+      "valid_until": "2026-06-16T00:00:00+08:00",
+      "suspended": false
+    },
+    {
+      "tech_id": "TECH-EXP-02",
+      "name": "李峰",
+      "cert_no": "TS-ROPE-INT-0412",
+      "role_level": "INTERMEDIATE_TECH",
+      "endorsed_stations": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "endorsed_subsystems": ["DETACHABLE_GRIP", "WIRE_ROPE"],
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2026-06-15T16:00:00+08:00",
+      "suspended": false
+    },
+    {
+      "tech_id": "TECH-SR-03",
+      "name": "王川",
+      "cert_no": "TS-ROPE-SR-0109",
+      "role_level": "SENIOR_TECH",
+      "endorsed_stations": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "endorsed_subsystems": ["DETACHABLE_GRIP", "WIRE_ROPE", "HYDRAULIC_BRAKE", "TOWER_SHEAVE"],
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2028-01-01T00:00:00Z",
+      "suspended": false
+    },
+    {
+      "tech_id": "TECH-DIR-04",
+      "name": "赵敏",
+      "cert_no": "TS-ROPE-SD-0007",
+      "role_level": "SAFETY_DIRECTOR",
+      "endorsed_stations": ["SUMMIT_ST", "MID_ST", "BASE_ST"],
+      "endorsed_subsystems": ["DETACHABLE_GRIP", "WIRE_ROPE", "HYDRAULIC_BRAKE", "TOWER_SHEAVE", "RESCUE_EVAC"],
+      "valid_from": "2025-01-01T00:00:00Z",
+      "valid_until": "2028-01-01T00:00:00Z",
+      "suspended": false
+    }
+  ],
+  "overlapping_policy_windows": [
+    {
+      "window_id": "WIN-DUP-A",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "min_role": "SENIOR_TECH",
+      "effective_from": "2026-06-01T00:00:00Z",
+      "effective_until": "2026-07-01T00:00:00Z"
+    },
+    {
+      "window_id": "WIN-DUP-B",
+      "subsystem": "HYDRAULIC_BRAKE",
+      "min_role": "SENIOR_TECH",
+      "effective_from": "2026-06-15T00:00:00+08:00",
+      "effective_until": "2026-07-15T00:00:00Z"
+    }
+  ]
+}
