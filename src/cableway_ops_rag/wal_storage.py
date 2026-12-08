@@ -62,6 +62,16 @@ class WalDatabase:
             );
             """,
             """
+            CREATE TABLE IF NOT EXISTS sop_edition_receipts (
+                receipt_id TEXT PRIMARY KEY,
+                edition_id TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                config_hash TEXT NOT NULL,
+                receipt_json TEXT NOT NULL,
+                created_at_utc TEXT NOT NULL
+            );
+            """,
+            """
             CREATE TABLE IF NOT EXISTS cite_ledger_entries (
                 seq_no INTEGER PRIMARY KEY AUTOINCREMENT,
                 entry_id TEXT NOT NULL UNIQUE,
@@ -130,5 +140,32 @@ class WalDatabase:
             for r in rows:
                 d = dict(r)
                 d["targets"] = json.loads(d.pop("targets_json"))
+                out.append(d)
+            return out
+
+    def fetch_latest_edition_receipt(self) -> dict[str, Any] | None:
+        """Return the most recently persisted queryable-clause receipt, if any."""
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT receipt_id, edition_id, version, config_hash, receipt_json, created_at_utc "
+                "FROM sop_edition_receipts ORDER BY created_at_utc DESC, version DESC LIMIT 1"
+            ).fetchone()
+            if row is None:
+                return None
+            item = dict(row)
+            item["receipt"] = json.loads(item.pop("receipt_json"))
+            return item
+
+    def list_edition_receipts(self) -> list[dict[str, Any]]:
+        """List all persisted queryable-clause receipts in version order."""
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT receipt_id, edition_id, version, config_hash, receipt_json, created_at_utc "
+                "FROM sop_edition_receipts ORDER BY version ASC, created_at_utc ASC"
+            ).fetchall()
+            out: list[dict[str, Any]] = []
+            for r in rows:
+                d = dict(r)
+                d["receipt"] = json.loads(d.pop("receipt_json"))
                 out.append(d)
             return out

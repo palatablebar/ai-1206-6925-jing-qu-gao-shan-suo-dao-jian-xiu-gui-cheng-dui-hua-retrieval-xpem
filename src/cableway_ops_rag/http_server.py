@@ -10,7 +10,10 @@ from urllib.parse import urlparse
 
 from cableway_ops_rag.license_acl_pruner.contracts import TechnicianCredential
 from cableway_ops_rag.rag_service import CablewayOpsRagEngine
-from cableway_ops_rag.ropeway_edition_vault.contracts import StaleRevisionError
+from cableway_ops_rag.ropeway_edition_vault.contracts import (
+    EditionPublishRejectedError,
+    StaleRevisionError,
+)
 
 ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/healthz", "summary": "Service and active SOP edition health"},
@@ -20,7 +23,9 @@ ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "POST", "path": "/api/revisions/resolve", "summary": "Revision chain SCC DAG resolution"},
     {"method": "POST", "path": "/api/rag/ask", "summary": "Full grounded maintenance checklist query"},
     {"method": "POST", "path": "/api/editions/publish", "summary": "Optimistic-lock SOP edition publish"},
+    {"method": "POST", "path": "/api/editions/revoke-clause", "summary": "Online clause withdrawal with instant cache invalidation"},
     {"method": "POST", "path": "/api/editions/rollback", "summary": "Safety rollback to previous SOP edition"},
+    {"method": "GET", "path": "/api/editions/queryable-receipt", "summary": "Receipt of clauses still queryable after edition change"},
     {"method": "GET", "path": "/api/ledger/entries", "summary": "Inspect SHA-256 hash-chained ledger entries"},
     {"method": "POST", "path": "/api/ledger/export", "summary": "Atomic JSON ledger snapshot export"},
     {"method": "POST", "path": "/api/eval/run", "summary": "Run offline RAG evaluation suite"},
@@ -39,6 +44,20 @@ def _credential_from_dict(raw: dict[str, Any]) -> TechnicianCredential:
         valid_until=str(raw["valid_until"]),
         suspended=bool(raw.get("suspended", False)),
     )
+
+
+def _mutation_receipt_dict(receipt: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "operation": receipt.operation,
+        "edition_id": receipt.edition_id,
+        "version": receipt.version,
+        "previous_version": receipt.previous_version,
+        "config_hash": receipt.config_hash,
+        "targets_cleared": receipt.broadcast.targets_cleared,
+    }
+    if receipt.queryable_receipt is not None:
+        payload["queryable_receipt"] = receipt.queryable_receipt.to_dict()
+    return payload
 
 
 class CablewayRequestHandler(BaseHTTPRequestHandler):
@@ -87,6 +106,10 @@ class CablewayRequestHandler(BaseHTTPRequestHandler):
                     "entries": entries,
                 },
             )
+            return
+        if path == "/api/editions/queryable-receipt":
+            receipt = self.engine.vault.current_queryable_receipt()
+            self._send_json(HTTPStatus.OK, receipt.to_dict())
             return
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "NOT_FOUND", "path": path})
 
@@ -206,16 +229,18 @@ class CablewayRequestHandler(BaseHTTPRequestHandler):
                     issued_by=str(body.get("issued_by", "api_operator")),
                     note=str(body.get("note", "")),
                 )
-                self._send_json(
-                    HTTPStatus.OK,
-                    {
-                        "operation": receipt.operation,
-                        "edition_id": receipt.edition_id,
-                        "version": receipt.version,
-                        "config_hash": receipt.config_hash,
-                        "targets_cleared": receipt.broadcast.targets_cleared,
-                    },
+                self._send_json(HTTPStatus.OK, _mutation_receipt_dict(receipt))
+                return
+
+            if path == "/api/editions/revoke-clause":
+                receipt = self.engine.vault.revoke_clause(
+                    clause_id=str(body["clause_id"]),
+                    expected_version=int(body["expected_version"]),
+                    new_edition_id=str(body["new_edition_id"]),
+                    issued_by=str(body.get("issued_by", "api_operator")),
+                    note=str(body.get("note", "Revoked clause")),
                 )
+                self._send_json(HTTPStatus.OK, _mutation_receipt_dict(receipt))
                 return
 
             if path == "/api/editions/rollback":
@@ -225,16 +250,7 @@ class CablewayRequestHandler(BaseHTTPRequestHandler):
                     issued_by=str(body.get("issued_by", "api_operator")),
                     note=str(body.get("note", "API rollback")),
                 )
-                self._send_json(
-                    HTTPStatus.OK,
-                    {
-                        "operation": receipt.operation,
-                        "edition_id": receipt.edition_id,
-                        "version": receipt.version,
-                        "config_hash": receipt.config_hash,
-                        "targets_cleared": receipt.broadcast.targets_cleared,
-                    },
-                )
+                self._send_json(HTTPStatus.OK, _mutation_receipt_dict(receipt))
                 return
 
             if path == "/api/ledger/export":
@@ -275,6 +291,19 @@ class CablewayRequestHandler(BaseHTTPRequestHandler):
                     "message": str(err),
                     "expected_version": err.expected_version,
                     "actual_version": err.actual_version,
+                },
+            )
+        except EditionPublishRejectedError as err:
+            self._send_json(
+                HTTPStatus.UNPROCESSABLE_ENTITY,
+                {
+                    "error": "EDITION_PUBLISH_REJECTED",
+                    "reason_code": err.reason_code,
+                    "message": str(err),
+                    "cycles": [list(path) for path in err.cycles],
+                    "window_overlaps": [dict(item) for item in err.window_overlaps],
+                    "retained_edition_id": err.retained_edition_id,
+                    "retained_version": err.retained_version,
                 },
             )
         except (KeyError, ValueError) as err:

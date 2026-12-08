@@ -12,7 +12,12 @@ from typing import Any, Sequence
 from cableway_ops_rag.http_server import create_http_server
 from cableway_ops_rag.license_acl_pruner.contracts import TechnicianCredential
 from cableway_ops_rag.rag_service import CablewayOpsRagEngine
-from cableway_ops_rag.ropeway_edition_vault.contracts import StaleRevisionError
+from cableway_ops_rag.ropeway_edition_vault import (
+    EditionPublishRejectedError,
+    RopewayEditionVault,
+    StaleRevisionError,
+)
+from cableway_ops_rag.wal_storage import WalDatabase
 
 
 def _project_root() -> Path:
@@ -126,6 +131,50 @@ def run_degraded(db_path: str | None = None) -> dict[str, Any]:
         except StaleRevisionError:
             stale_rejected = True
 
+        # 5b. New draft forming a revision cycle must fail and retain the old edition
+        pre_cycle_version = engine.vault.get_active_edition().version
+        cyclic_publish_rejected = False
+        try:
+            engine.vault.publish_edition(
+                edition_id="SOP-CYCLIC-DRAFT",
+                expected_version=pre_cycle_version,
+                clauses=rev_eval["cyclic_clauses"],
+                policy=engine.policy_data,
+                issued_by="degraded_probe",
+            )
+        except EditionPublishRejectedError:
+            cyclic_publish_rejected = True
+        cycle_retained_version = engine.vault.get_active_edition().version
+
+        # 5c. New draft with overlapping same-subsystem ACL windows must also fail
+        overlap_policy = dict(engine.policy_data)
+        overlap_policy["acl_policy_windows"] = acl_doc["overlapping_policy_windows"]
+        overlap_publish_rejected = False
+        try:
+            engine.vault.publish_edition(
+                edition_id="SOP-OVERLAP-DRAFT",
+                expected_version=pre_cycle_version,
+                clauses=engine.seed_sops["clauses"],
+                policy=overlap_policy,
+                issued_by="degraded_probe",
+            )
+        except EditionPublishRejectedError:
+            overlap_publish_rejected = True
+
+        # 5d. Legacy effective edition carrying a revision cycle: receipt adjudicates
+        # and records every cycle member without dropping any record.
+        legacy_db = WalDatabase(Path(tmpdir) / "legacy_cyclic.sqlite3")
+        legacy_vault = RopewayEditionVault(legacy_db)
+        legacy_vault.bootstrap_seed(
+            edition_id="SOP-LEGACY-CYCLIC",
+            clauses=rev_eval["cyclic_clauses"],
+            policy=engine.policy_data,
+            issued_by="degraded_probe",
+            note="Legacy effective edition with revision cycle",
+        )
+        legacy_receipt = legacy_vault.current_queryable_receipt()
+        legacy_cycle_member_count = sum(len(rec.scc_members) for rec in legacy_receipt.cycle_records)
+
         # 6. Offline eval with empty-relevant and OOD cases
         eval_report = engine.evaluate_cases(
             cases=rev_eval["eval_cases"],
@@ -143,6 +192,12 @@ def run_degraded(db_path: str | None = None) -> dict[str, Any]:
             "ood_reason": ood_res["reason_code"],
             "cycle_count_broken": len(cyclic_res.cycle_diagnostics),
             "stale_optimistic_lock_rejected": stale_rejected,
+            "cyclic_publish_rejected": cyclic_publish_rejected,
+            "cyclic_publish_retained_version": cycle_retained_version,
+            "overlap_publish_rejected": overlap_publish_rejected,
+            "legacy_cycle_records": len(legacy_receipt.cycle_records),
+            "legacy_cycle_members_recorded": legacy_cycle_member_count,
+            "legacy_receipt_queryable": [c.clause_id for c in legacy_receipt.queryable_clauses],
             "eval_zero_leakage_rate": eval_report.zero_leakage_rate,
             "eval_empty_relevant_cases": eval_report.empty_relevant_cases,
         }

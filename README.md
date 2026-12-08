@@ -12,6 +12,7 @@
 - **多路尺度不变融合**：`cable_clause_fuser` 将 Okapi BM25 词项召回与高山索道工况特征向量余弦相似度通过倒数秩融合（RRF）与曝光位置纠偏合并，不受通道分值量纲缩放影响。
 - **OOD 拒答与逐句溯源**：`lift_ground_check` 基于温度缩放校准概率与 Helmholtz 自由能拦截非索道分布外提问，并逐句核对核对单条目的有效引文标签与词项重合度。
 - **版本乐观锁与广播失效**：`ropeway_edition_vault` 基于 SQLite WAL `BEGIN IMMEDIATE` 事务实现规程发布、条文废止与安全回切，更新 `config_hash` 并同步失效下游缓存。
+- **发版熔断与换版回执**：新稿修订成环或同子系统权限生效窗重叠时发版失败并保留旧版；每次换版出具 `QueryableClauseReceipt`，逐条写明可查/阻断依据，成环条款全量记录并随事务持久化。
 - **防篡改台账与离线评测**：`cable_cite_ledger` 维护 SHA-256 哈希链核对单台账并支持 `os.replace` 原子快照导出；`lift_rag_eval` 提供空命中安全处理下的 Recall@K、引文可溯率与越权零泄漏率评测。
 
 ## 目录结构
@@ -46,8 +47,10 @@ PYTHONPATH=src python3 -m cableway_ops_rag.cli serve --host 0.0.0.0 --port 8000
 - `POST /api/acl/prune`：持证岗位前置权限裁剪与重叠窗检测
 - `POST /api/revisions/resolve`：修订链消环与废止条文过滤
 - `POST /api/rag/ask`：完整检修核对单检索、OOD 拒答与溯源落账
-- `POST /api/editions/publish`：乐观锁发布新版本规程并广播缓存失效
+- `POST /api/editions/publish`：乐观锁发布新版本规程并广播缓存失效（新稿成环或权限窗重叠时 422 拒绝并保留旧版）
+- `POST /api/editions/revoke-clause`：在线撤条，提交成功后检索缓存立即失效
 - `POST /api/editions/rollback`：安全回切至指定历史规程版本
+- `GET /api/editions/queryable-receipt`：当前生效版换版回执（哪些规程还能查、逐条依据与成环记录）
 - `GET /api/ledger/entries`：查看哈希链台账及完整性校验结果
 - `POST /api/ledger/export`：原子导出台账 JSON 快照
 - `POST /api/eval/run`：运行离线检索与零泄漏率评测

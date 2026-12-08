@@ -26,10 +26,13 @@
 | 异构召回通道数值量纲差异悬殊 | BM25 分值放大后直接吞没工况特征向量排序 | 采用仅依赖通道排名的 RRF 倒数秩融合与稳定平局排序，保证尺度不变性 | `src/cableway_ops_rag/cable_clause_fuser/service.py` | `tests/test_cable_clause_fuser.py::TestCableClauseFuser::test_rrf_scale_invariance_across_channel_scaling` |
 | 非索道旅游咨询或无证据生成诱导 | 模型在低证据状态下编造检修步骤或引用失效条文 | 温度缩放校准结合 Helmholtz 自由能阈值拒答，并逐句校验引文版号与词项重合度 | `src/cableway_ops_rag/lift_ground_check/service.py` | `tests/test_lift_ground_check.py::TestLiftGroundCheck::test_helmholtz_ood_rejection_and_ece_reduction` |
 | 并发发版与下线废止时版本冲突 | 陈旧请求覆盖新规程或下游缓存继续提供旧条文 | `BEGIN IMMEDIATE` 事务校验 `expected_version`，同步广播新 `config_hash` 失效三处缓存 | `src/cableway_ops_rag/ropeway_edition_vault/service.py` | `tests/test_end_to_end.py::TestEndToEndCablewayRag::test_edition_revocation_broadcast_invalidates_all_caches` |
+| 新稿成环或同子系统权限窗重叠 | 矛盾条文或歧义权限窗进入生效版次，值班员查出互相冲突条款 | 发版前以独立探针严格检环并扫描同子系统 `[start, end)` 权限窗重叠，命中即整体拒绝且旧版原样保留 | `src/cableway_ops_rag/ropeway_edition_vault/service.py` | `tests/test_edition_change_receipt.py::TestEditionPublishGuardrails::test_cyclic_draft_publish_fails_and_retains_old_edition` |
+| 已生效版次修订互相成环 | 整组停用导致值班员查不到规程，或全保留查出矛盾条款 | 回执按 `TARJAN_SCC_BREAK_EDGE_TO_OLDEST_KEEP_NEWEST_HEAD` 仲裁：断最旧回边、留最新链头，逐条写明可查/阻断依据，成环成员全量入回执并随事务持久化 | `src/cableway_ops_rag/ropeway_edition_vault/service.py` | `tests/test_edition_change_receipt.py::TestEditionPublishGuardrails::test_legacy_cyclic_edition_receipt_records_every_cycle_member` |
 | 越权查询或空标注评测集合 | `0/0` 除零异常或隐蔽泄露越权召回候选 | 空相关集与零句输出分桶独立统计，同时严格核查召回列表与引文列表零越权命中 | `src/cableway_ops_rag/lift_rag_eval/service.py` | `tests/test_lift_rag_eval.py::TestLiftRagEval::test_empty_relevant_and_zero_hit_safe_metrics` |
 
 ## 4. 核心一致性与工程不变式
-- **版本单调与失效广播一致性**：`ropeway_edition_vault` 每次执行发版、条文废止或回切均在 SQLite WAL `BEGIN IMMEDIATE` 锁下严格递增版本号、写入 `sop_active_pointer` 与 `sop_invalidation_events`，并同步调用 `license_acl_pruner`、`ropeway_rev_resolver`、`cable_cite_ledger` 清理旧 `config_hash` 缓存。
+- **版本单调与失效广播一致性**：`ropeway_edition_vault` 每次执行发版、条文废止或回切均在 SQLite WAL `BEGIN IMMEDIATE` 锁下严格递增版本号、写入 `sop_active_pointer` 与 `sop_invalidation_events`，并同步调用 `license_acl_pruner`、`ropeway_rev_resolver`、`cable_cite_ledger` 清理旧 `config_hash` 缓存；在线撤条提交成功后三处检索侧缓存立即失效。
+- **发版熔断与换版回执不变式**：新稿成环或同子系统权限生效窗重叠时发版整体失败、旧版保留；每次换版均在同一事务内向 `sop_edition_receipts` 持久化 `QueryableClauseReceipt`，逐条写明可查/阻断依据，成环条款成员一条不丢。
 - **前置权限裁剪与台账防篡改不变式**：未经 `license_acl_pruner` 放行或经 `ropeway_rev_resolver` 标为 `REVOKED`/`SUPERSEDED` 的条文绝不进入 `cable_clause_fuser`；每笔核对单与拒答记录按 `prev_hash` 串联写入 `cite_ledger_entries`，导出快照先写同目录临时文件再 `fsync` + `os.replace` 原子切换。
 
 ## 5. 当前范围与运行边界

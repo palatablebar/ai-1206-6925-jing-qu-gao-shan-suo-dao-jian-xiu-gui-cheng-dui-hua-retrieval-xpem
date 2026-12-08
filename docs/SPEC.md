@@ -23,6 +23,18 @@
   - `strict_cycles=False` 时按 `(updated_at_utc, src_clause_id, dst_clause_id)` 字典序断开最旧边生成确定性 DAG。
 - 所有 `status == "REVOKED"`、`status == "SUPERSEDED"` 或存在出边指向活跃新条文的旧条文全部进入 `blocked_clauses`，禁止参与后续召回与引用。
 
+### 1.4 换版回执与发版熔断 (`ropeway_edition_vault`)
+- 发版熔断（仅约束 `publish_edition` 新稿；撤条仅翻转状态不可能成环故豁免，回切为应急通道豁免）：
+  - 新稿修订链成环（含自环）→ 抛出 `EditionPublishRejectedError`，`reason_code="EDITION_DRAFT_REVISION_CYCLE"`；
+  - 新稿策略中同一子系统 `[start, end)` 权限生效窗两两相交 → `reason_code="ACL_POLICY_WINDOW_OVERLAP"`；两者同时命中 → `EDITION_DRAFT_CYCLE_AND_WINDOW_OVERLAP`；
+  - 校验先于 `BEGIN IMMEDIATE` 事务，拒绝时不落任何记录，旧版次与版本号原样保留，异常携带 `retained_edition_id` / `retained_version`。
+- 换版回执 `QueryableClauseReceipt`（`QRC-{edition_id}-v{version}`）：每次发版 / 撤条 / 回切 / 引导均在同一事务内持久化至 `sop_edition_receipts`，字段包括：
+  - `queryable_clauses`：换版后仍可查条文，逐条给出依据 `basis_code`（`QUERYABLE_ACTIVE_HEAD` 有效且无活跃后继；`QUERYABLE_CYCLE_SURVIVOR` 成环组仲裁保留的最新链头）与 `basis_detail`；
+  - `blocked_clauses`：被阻断条文及 `reason_code` 与中文依据说明；
+  - `cycle_records`：成环组全量记录（`scc_members` 成员一条不丢、`cycle_path`、`broken_edge`、`surviving_clause_id`、`blocked_member_ids`）；
+  - `adjudication_rule = TARJAN_SCC_BREAK_EDGE_TO_OLDEST_KEEP_NEWEST_HEAD`：断开指向最旧修订的回边、仅保留最新修订为可查链头，不整组停用也不会查出互相矛盾条款。
+- 在线撤条（`revoke_clause` / `POST /api/editions/revoke-clause`）提交成功后，同事务广播失效 `license_acl_pruner`、`ropeway_rev_resolver`、`cable_cite_ledger` 三处检索侧缓存，`targets_cleared` 记录各缓存清理条数。
+
 ## 2. 核心数学公式与数值容限
 
 ### 2.1 多路尺度不变 RRF 融合 (`cable_clause_fuser`)
@@ -49,4 +61,8 @@
 | `EMPTY_ELIGIBLE_POOL` | `cable_clause_fuser` | ACL 与版本过滤后无合法条文可供检索 |
 | `OOD_NON_ROPEWAY_QUERY` | `lift_ground_check` | Helmholtz 自由能超阈值或缺少索道域词项 |
 | `STALE_VERSION_CONFLICT` | `ropeway_edition_vault` | 乐观锁 `expected_version` 与当前激活版本不一致 |
+| `EDITION_DRAFT_REVISION_CYCLE` | `ropeway_edition_vault` | 新稿修订链成环（含自环），发版失败并保留旧版 |
+| `EDITION_DRAFT_CYCLE_AND_WINDOW_OVERLAP` | `ropeway_edition_vault` | 新稿同时命中修订环与同子系统权限窗重叠 |
+| `QUERYABLE_ACTIVE_HEAD` | `ropeway_edition_vault` | 回执依据：条文有效且在修订 DAG 中无活跃后继 |
+| `QUERYABLE_CYCLE_SURVIVOR` | `ropeway_edition_vault` | 回执依据：成环组仲裁后保留的最新修订链头 |
 | `EMPTY_RELEVANT_SET` | `lift_rag_eval` | 评测样本无正例标注（如拒答/越权用例），跳过 Recall 分母除零 |
